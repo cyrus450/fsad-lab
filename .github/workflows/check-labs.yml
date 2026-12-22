@@ -1,0 +1,87 @@
+name: Check FSAD labs
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/check-labs.yml'
+      - 'lab-9/package-lock.json'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install from a clean checkout
+        run: |
+          set -eu
+          test -z "$(git ls-files | grep -E '(^|/)(\.gitignore$|node_modules/)' || true)"
+          for n in 9 1 2 3 4 5 6 7 8 10; do
+            echo "Installing Lab $n"
+            if [ -f "lab-$n/package-lock.json" ]; then
+              (cd "lab-$n" && npm ci --no-audit --no-fund)
+            else
+              (cd "lab-$n" && npm install --no-audit --no-fund)
+            fi
+          done
+
+      - name: Save the resolved Lab 9 dependencies
+        uses: actions/upload-artifact@v4
+        if: always() && hashFiles('lab-9/package-lock.json') != ''
+        with:
+          name: lab-9-lock
+          path: lab-9/package-lock.json
+          retention-days: 1
+
+      - name: Verify both MongoDB labs twice
+        run: |
+          set -eu
+          for round in 1 2; do
+            (cd lab-7 && npm start) | tee "$RUNNER_TEMP/seven-$round"
+            (cd lab-8 && npm start) | tee "$RUNNER_TEMP/eight-$round"
+            grep -q "Sonia Rao" "$RUNNER_TEMP/seven-$round"
+            grep -q "Classic Leather Backpack" "$RUNNER_TEMP/eight-$round"
+          done
+          diff "$RUNNER_TEMP/seven-1" "$RUNNER_TEMP/seven-2"
+          diff "$RUNNER_TEMP/eight-1" "$RUNNER_TEMP/eight-2"
+
+      - name: Start every web lab and test the pages and APIs
+        run: |
+          set -euo pipefail
+          for n in 1 2 3 4 5 6 9 10; do
+            (cd "lab-$n" && npm start) < <(sleep 180) &
+          done
+          fetch() {
+            curl -fsS --retry 15 --retry-delay 1 --retry-connrefused "http://127.0.0.1:$1"
+          }
+          fetch 3001/ | grep -q 'Book 1'
+          fetch 3002/ | grep -q 'Submit using POST'
+          fetch '3002/submit-get?name=Sam&branch=MCA&semester=1' | grep -q Sam
+          curl -fsS -d 'name=Sam&branch=MCA&semester=1' http://127.0.0.1:3002/submit-post | grep -q Sam
+          for p in 3003 3004 3005 3006 3009 3019 3010; do
+            fetch "$p/" | grep -q '/app.js'
+            fetch "$p/app.js" > "$RUNNER_TEMP/$p.js"
+            node --check "$RUNNER_TEMP/$p.js"
+            fetch "$p/app.css" > "$RUNNER_TEMP/$p.css"
+            test -s "$RUNNER_TEMP/$p.css"
+            echo "Page, JS and CSS passed on $p"
+          done
+          fetch 3010/about | grep -q '/app.js'
+          fetch 3006/api | grep -q prod1
+          fetch 3009/employees | grep -q firstName
+          curl -fsS -H 'Content-Type: application/json' -d '{"query":"{ employees { firstName } }"}' http://127.0.0.1:3019/graphql | grep -q Divyansh
+          echo "All ten labs passed."
