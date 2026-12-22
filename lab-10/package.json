@@ -1,0 +1,18 @@
+{
+  "name": "fsad-lab-10",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "esbuild lab-10/src/index.js --bundle --loader:.js=jsx --jsx=automatic --outfile=lab-10/public/app.js --servedir=lab-10/public --serve=127.0.0.1:3010 --serve-fallback=lab-10/public/index.html",
+    "build": "esbuild lab-10/src/index.js --bundle --loader:.js=jsx --jsx=automatic --outfile=dist/app.js"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "react": "19.2.5",
+    "react-dom": "19.2.5",
+    "react-router-dom": "7.18.7"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
