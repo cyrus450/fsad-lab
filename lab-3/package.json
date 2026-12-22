@@ -1,0 +1,14 @@
+{
+  "name": "fsad-lab-3",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "esbuild src/index.js --bundle --loader:.js=jsx --jsx=automatic --outfile=public/app.js --servedir=public --serve=127.0.0.1:3003",
+    "build": "esbuild src/index.js --bundle --loader:.js=jsx --jsx=automatic --outfile=dist/app.js"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "react": "19.2.5",
+    "react-dom": "19.2.5"
+  }
+}
