@@ -5,6 +5,8 @@ Clone once, copy a lab folder, then run the copy. Use one terminal per
 running lab. To run Labs 3, 4 and 5 together, open three terminals and
 use the matching command block in Step 3.
 
+Only need Lab 10? Jump to "LAB 10 | React Router" and use Method A.
+
 1. GET THE FILES
 ----------------
 Use Git, Node.js 22 and npm. Check the installed versions.
@@ -190,15 +192,141 @@ employee. To start just one app, use ONE of these instead of npm start.
 npm run rest
 npm run graphql
 
-LAB 10 | React Router
+LAB 10 | React Router | Manual pages 50-52
+------------------------------------------
+Use one Ubuntu terminal. The project is named multi-page-app.
+Use Node.js 22, npm and Git. Use one of the following methods.
 
-cd ~/FSAD-Practice/lab-10
-code .
+A. CLONE ONLY THE MANUAL PROJECT
+Skip the general clone and copy steps above if you only need Lab 10.
+
+Step 1. Use a new directory named fsad-10 in your home folder.
+
+cd ~
+git clone --depth 1 --filter=blob:none --no-checkout https://github.com/cyrus450/fsad-lab.git fsad-10
+cd ~/fsad-10
+
+Step 2. Check out only the manual project. Keep the quotes and slashes.
+
+git sparse-checkout set --no-cone '/lab-10/multi-page-app/'
+git checkout main
+
+Step 3. Enter the project and check the exact folder and file names.
+
+cd ~/fsad-10/lab-10/multi-page-app
+pwd
+ls
+ls public
+ls src
+ls src/pages
+
+Expected project files before npm install
+
+  package.json
+  package-lock.json
+  public/index.html
+  src/index.js
+  src/App.js
+  src/App.css
+  src/pages/Home.js
+  src/pages/About.js
+  src/pages/Contact.js
+
+Step 4. Install the dependencies and run the app.
+
 npm install
 npm start
 
-Stay in the outer lab-10 directory. Open http://127.0.0.1:3010/
-and click Home, About and Contact.
+React Router is included in package.json. Skip npx create-react-app
+when running this existing project.
+
+Step 5. Open http://localhost:3000/ and click each link.
+
+Home      /          Home Page
+About     /about     About Us
+Contact   /contact   Contact Page
+
+The URL and main content change without a full page reload.
+Press Ctrl+C to stop. Next time, use just these two commands.
+
+cd ~/fsad-10/lab-10/multi-page-app
+npm start
+
+
+B. IF YOU ALREADY CLONED THE FULL REPOSITORY
+Use the updated cyrus450/fsad-lab clone from Step 1 of this guide.
+Copy only the manual project into a fresh practice folder.
+
+mkdir -p ~/FSAD-Practice
+cp -rn ~/fsad-lab/lab-10/multi-page-app ~/FSAD-Practice/
+cd ~/FSAD-Practice/multi-page-app
+npm install
+npm start
+
+If you already copied the entire updated lab-10 folder in Step 2,
+the manual project is inside it. You can run it there instead.
+
+cd ~/FSAD-Practice/lab-10/multi-page-app
+npm install
+npm start
+
+Use the same browser addresses as in Method A.
+
+
+C. CREATE THE PROJECT FROM SCRATCH AS IN THE MANUAL
+Use this method only when asked to demonstrate the setup steps.
+Start in a fresh directory. These commands use a different folder
+from the ready-made project in Method A.
+
+Step 1. Create the React project.
+
+mkdir -p ~/FSAD-Manual
+cd ~/FSAD-Manual
+npx create-react-app multi-page-app
+cd multi-page-app
+
+Step 2. Install React Router and create the pages folder.
+
+npm install react-router-dom
+mkdir -p src/pages
+
+Step 3. Enter the program from the manual using nano. Save each file
+with Ctrl+O, Enter, then Ctrl+X. Use uppercase H, A and C on Ubuntu.
+
+nano src/pages/Home.js
+nano src/pages/About.js
+nano src/pages/Contact.js
+nano src/App.js
+nano src/App.css
+
+Alternatively, if you have the source from Method A, use these three
+commands instead of typing the five files. Run them inside the new app.
+
+cp ~/fsad-10/lab-10/multi-page-app/src/pages/*.js src/pages/
+cp ~/fsad-10/lab-10/multi-page-app/src/App.js src/
+cp ~/fsad-10/lab-10/multi-page-app/src/App.css src/
+
+Step 4. Check the files in your current project and run it.
+
+ls src/pages
+cat src/App.js
+cat src/pages/Home.js
+cat src/pages/About.js
+cat src/pages/Contact.js
+npm start
+
+Check Home, About and Contact at http://localhost:3000/.
+
+
+EARLIER LAB 10 VERSION
+The previous app is still available in the full repository.
+To run it from the full practice copy, use the outer lab-10 folder.
+
+cd ~/FSAD-Practice/lab-10
+npm install
+npm start
+
+The earlier app uses http://127.0.0.1:3010/.
 
 
 4. OPTIONAL LAB 1 TESTS | SECOND TERMINAL
@@ -220,7 +348,8 @@ ls
 
 The listing should contain package.json and package-lock.json.
 Use the cd line from the correct lab above, then run npm install and
-npm start again. Use the outer folder for Labs 6, 9 and 10.
+npm start again. Use the outer folder for Labs 6 and 9.
+For the manual version of Lab 10, run npm start inside multi-page-app.
 
 If a port is in use, stop the previous copy with Ctrl+C in its terminal.
 If the code command is unavailable, use File > Open Folder in VS Code.
