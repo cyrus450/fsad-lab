@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import './App.css';
 
-const API = 'http://localhost:5000/employees';
+const API = '/employees';
 const fields = [['firstName', 'First Name'], ['lastName', 'Last Name'], ['email', 'Email']];
 const fetchAll = () => axios.get(API).then(r => r.data);
 
