@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
-const API = 'http://localhost:8080';
+const API = '/api';
 
 export default function Inventory() {
   const [items, setItems] = useState([]);
