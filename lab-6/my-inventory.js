@@ -1,7 +1,6 @@
 const express = require('express');
-const cors = require('cors');
 const app = express();
-app.use(cors(), express.json());
+app.use(express.json());
 
 const inventory = [
   { id: 1, product_name: 'prod1', qty: 12, price: 12 },
@@ -10,11 +9,30 @@ const inventory = [
   { id: 4, product_name: 'prod4', qty: 19, price: 16 },
 ];
 
-app.get('/', (req, res) => res.json(inventory));
+app.get('/api', (req, res) => res.json(inventory));
 
-app.post('/add', (req, res) => {
+app.post('/api/add', (req, res) => {
   inventory.push(req.body);
   res.json(inventory);
 });
 
-app.listen(8080, () => console.log('express is working at http://localhost:8080'));
+
+const path = require('node:path');
+const { buildSync } = require('esbuild');
+
+// Serve the bundled React files from memory, without writing build files into the repo.
+function addUI(app, folder) {
+  const { outputFiles } = buildSync({
+    entryPoints: [path.join(folder, 'src/index.js')],
+    outfile: 'app.js', bundle: true, write: false,
+    loader: { '.js': 'jsx' }, jsx: 'automatic'
+  });
+  for (const file of outputFiles) {
+    const name = path.basename(file.path);
+    app.get('/' + name, (req, res) => res.type(name.endsWith('.css') ? 'css' : 'js').send(file.text));
+  }
+  app.use(express.static(path.join(folder, 'public')));
+}
+
+addUI(app, path.join(__dirname, 'inventory-ui'));
+app.listen(3006, '127.0.0.1', () => console.log('Inventory: http://127.0.0.1:3006/'));
