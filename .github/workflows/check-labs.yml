@@ -1,11 +1,6 @@
 name: Check FSAD labs
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/check-labs.yml'
-      - 'lab-9/package-lock.json'
 
 permissions:
   contents: read
@@ -30,22 +25,10 @@ jobs:
         run: |
           set -eu
           test -z "$(git ls-files | grep -E '(^|/)(\.gitignore$|node_modules/)' || true)"
-          for n in 9 1 2 3 4 5 6 7 8 10; do
+          for n in {1..10}; do
             echo "Installing Lab $n"
-            if [ -f "lab-$n/package-lock.json" ]; then
-              (cd "lab-$n" && npm ci --no-audit --no-fund)
-            else
-              (cd "lab-$n" && npm install --no-audit --no-fund)
-            fi
+            (cd "lab-$n" && npm ci --no-audit --no-fund)
           done
-
-      - name: Save the resolved Lab 9 dependencies
-        uses: actions/upload-artifact@v4
-        if: always() && hashFiles('lab-9/package-lock.json') != ''
-        with:
-          name: lab-9-lock
-          path: lab-9/package-lock.json
-          retention-days: 1
 
       - name: Verify both MongoDB labs twice
         run: |
@@ -84,4 +67,47 @@ jobs:
           fetch 3006/api | grep -q prod1
           fetch 3009/employees | grep -q firstName
           curl -fsS -H 'Content-Type: application/json' -d '{"query":"{ employees { firstName } }"}' http://127.0.0.1:3019/graphql | grep -q Divyansh
-          echo "All ten labs passed."
+          echo "Pages and APIs passed."
+
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          async function request(path, method = 'GET', obj) {
+            const res = await fetch('http://127.0.0.1:' + path, {
+              method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj)
+            });
+            assert.ok(res.ok, method + ' ' + path + ' returned ' + res.status);
+            return res.status === 204 ? null : res.json();
+          }
+          const books = '3001/';
+          await request(books, 'POST', {id:4, title:'New book', author:'Author'});
+          assert.equal((await request(books)).find(b=>b.id===4).title, 'New book');
+          await request(books+'4', 'PUT', {title:'New title'});
+          assert.equal((await request(books)).find(b=>b.id===4).title, 'New title');
+          await request(books+'4', 'DELETE');
+          assert.equal((await request(books)).length, 3);
+
+          const items = await request('3006/api/add', 'POST', {id:5, product_name:'Pen', price:15, qty:2});
+          assert.equal(items.at(-1).product_name, 'Pen');
+
+          const staff = '3009/employees';
+          const form = {firstName:'Sam', lastName:'Test', email:'sam@example.com'};
+          const updated = {...form, firstName:'Alex'};
+          const employee = await request(staff, 'POST', form);
+          await request(staff+'/'+employee.id, 'PUT', updated);
+          assert.equal((await request(staff)).at(-1).firstName, 'Alex');
+          await request(staff+'/'+employee.id, 'DELETE');
+          assert.equal((await request(staff)).length, 2);
+
+          async function gql(query, variables) {
+            const result = await request('3019/graphql', 'POST', { query, variables });
+            assert.equal(result.errors, undefined, JSON.stringify(result.errors));
+            return result.data;
+          }
+          const { addEmployee } = await gql('mutation($e:EmployeeInput!){addEmployee(input:$e){id}}', {e:form});
+          const id = addEmployee.id;
+          const edit = await gql('mutation($id:ID!,$e:EmployeeInput!){updateEmployee(id:$id,input:$e){firstName}}', {id,e:updated});
+          assert.equal(edit.updateEmployee.firstName, 'Alex');
+          await gql('mutation($id:ID!){deleteEmployee(id:$id)}', {id});
+          assert.equal((await gql('{employees{id}}')).employees.length, 2);
+          console.log('All ten labs passed.');
+          JS
