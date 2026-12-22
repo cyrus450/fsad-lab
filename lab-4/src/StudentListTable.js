@@ -12,13 +12,18 @@ function StudentListTable() {
   const [tmarks, setTmarks] = useState("");
 
   useEffect(() => {
-    setTimeout(() => setStudents(studlist), 5000);
+    const timer = setTimeout(() => {
+      setStudents(current => [...studlist, ...current]);
+    }, 5000);
+    return () => clearTimeout(timer);
   }, []);
 
   function handleSubmit(e) {
     e.preventDefault();
-    const newStudent = { slno: students.length + 1, name, usn, tmarks };
-    setStudents([...students, newStudent]);
+    setStudents(current => {
+      const slno = Math.max(studlist.length, ...current.map(s => s.slno)) + 1;
+      return [...current, { slno, name, usn, tmarks }];
+    });
     setName(""); setUsn(""); setTmarks("");
   }
 
