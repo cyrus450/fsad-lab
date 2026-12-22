@@ -3,7 +3,7 @@ import axios from 'axios';
 import './App.css';
 
 const gql = (query, variables) =>
-  axios.post('http://localhost:5000/graphql', { query, variables }).then(r => r.data.data);
+  axios.post('/graphql', { query, variables }).then(r => r.data.data);
 const fields = [['firstName', 'First Name'], ['lastName', 'Last Name'], ['email', 'Email']];
 const fetchAll = () =>
   gql('{ employees { id firstName lastName email } }').then(d => d.employees);
