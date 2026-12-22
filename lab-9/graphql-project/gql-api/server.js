@@ -1,4 +1,3 @@
-const express = require('express');
 const { createYoga, createSchema } = require('graphql-yoga');
 const employees = require('./db.json').employees;
 
@@ -20,15 +19,19 @@ const schema = createSchema({
         employees.push(e);
         return e;
       },
-      updateEmployee: (_, { id, input }) =>
-        Object.assign(employees.find(e => e.id == id), input),
+      updateEmployee: (_, { id, input }) => {
+        const employee = employees.find(e => String(e.id) === id);
+        if (!employee) throw new Error('Employee not found');
+        return Object.assign(employee, input);
+      },
       deleteEmployee: (_, { id }) => {
-        employees.splice(employees.findIndex(e => e.id == id), 1);
+        const index = employees.findIndex(e => String(e.id) === id);
+        if (index < 0) return null;
+        employees.splice(index, 1);
         return id;
       },
     },
   },
 });
 
-express().use('/graphql', createYoga({ schema })).listen(5000, () =>
-  console.log('GraphQL API live at http://localhost:5000/graphql'));
+module.exports = createYoga({ schema, graphqlEndpoint: '/graphql' });
