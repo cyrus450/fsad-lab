@@ -1,0 +1,226 @@
+FSAD LABS 1-10 | UBUNTU TERMINAL GUIDE
+https://github.com/cyrus450/fsad-lab
+
+Clone once, copy a lab folder, then run the copy. Use one terminal per
+running lab. To run Labs 3, 4 and 5 together, open three terminals and
+use the matching command block in Step 3.
+
+1. GET THE FILES
+----------------
+Use Git, Node.js 22 and npm. Check the installed versions.
+
+git --version
+node -v
+npm -v
+
+First clone on this computer
+
+cd ~
+git clone https://github.com/cyrus450/fsad-lab.git
+ls ~/fsad-lab
+
+If ~/fsad-lab already exists, check its source before updating it.
+
+git -C ~/fsad-lab remote -v
+
+If origin points to cyrus450/fsad-lab, update it with this command.
+
+git -C ~/fsad-lab pull --ff-only
+
+If origin points elsewhere, keep that folder and clone separately.
+
+git clone https://github.com/cyrus450/fsad-lab.git ~/fsad-ready
+
+In that case, replace ~/fsad-lab with ~/fsad-ready in Step 2 only.
+
+
+2. COPY THE PROGRAMS
+--------------------
+Choose ONE option. Copy before installing dependencies to keep the
+folders small. The -r option copies subfolders and -n keeps any
+existing practice files unchanged. Your edits stay in FSAD-Practice.
+
+Option A. Copy one lab. Replace 3 with the number you need.
+
+mkdir -p ~/FSAD-Practice
+cp -rn ~/fsad-lab/lab-3 ~/FSAD-Practice/
+
+Option B. Copy just Labs 3, 4 and 5 in Ubuntu Bash.
+
+mkdir -p ~/FSAD-Practice
+cp -rn ~/fsad-lab/lab-{3,4,5} ~/FSAD-Practice/
+
+Option C. Copy all ten labs.
+
+mkdir -p ~/FSAD-Practice
+cp -rn ~/fsad-lab/lab-* ~/FSAD-Practice/
+
+Check the copied folders and open them in VS Code.
+
+ls ~/FSAD-Practice
+code ~/FSAD-Practice
+
+If you need a fresh copy after a Git update, rename the old practice
+folder first. For example, if lab-3-backup does not already exist, use
+
+mv ~/FSAD-Practice/lab-3 ~/FSAD-Practice/lab-3-backup
+cp -rn ~/fsad-lab/lab-3 ~/FSAD-Practice/
+
+
+3. RUN THE COPIED PROGRAM
+-------------------------
+Choose the block for your lab. Run npm install once per copied lab
+with internet access. Later, just enter the same folder and run npm start.
+You can skip "code ." if VS Code is already open. No npx create-react-app,
+npm init, external runner or Python server is needed.
+
+Leave each web server running and open its address in a browser.
+Press Ctrl+C in its terminal to stop it. Labs 7 and 8 print results
+and finish automatically.
+
+LAB 1 | Books API
+
+cd ~/FSAD-Practice/lab-1
+code .
+npm install
+npm start
+
+Open http://127.0.0.1:3001/ to see the books in JSON.
+For optional API tests, use the second terminal commands in Step 4.
+
+LAB 2 | Student form
+
+cd ~/FSAD-Practice/lab-2
+code .
+npm install
+npm start
+
+Open http://127.0.0.1:3002/ and try both GET and POST.
+
+LAB 3 | Resume | Terminal 1 when running Labs 3-5 together
+
+cd ~/FSAD-Practice/lab-3
+code .
+npm install
+npm start
+
+Open http://127.0.0.1:3003/ to see the resume and education table.
+
+LAB 4 | Student list | Terminal 2 when running Labs 3-5 together
+
+cd ~/FSAD-Practice/lab-4
+code .
+npm install
+npm start
+
+Open http://127.0.0.1:3004/ and wait five seconds for two sample rows.
+Enter a name, USN and total marks, then click Add.
+
+LAB 5 | Registration | Terminal 3 when running Labs 3-5 together
+
+cd ~/FSAD-Practice/lab-5
+code .
+npm install
+npm start
+
+Open http://127.0.0.1:3005/ and click Register with empty fields.
+Try again with a name, a valid email and a sample password of at least
+eight characters. The form displays "Form submitted!" on success.
+
+LAB 6 | Inventory
+
+cd ~/FSAD-Practice/lab-6
+code .
+npm install
+npm start
+
+Open http://127.0.0.1:3006/ to view and add products.
+The same command starts the API at http://127.0.0.1:3006/api.
+
+MONGODB SETUP | Labs 7 and 8 only
+
+Use a running MongoDB server. On Ubuntu with the mongod service installed,
+check its status. If it prints active, skip the start command.
+
+systemctl is-active mongod
+
+If the service is installed but stopped and you have permission, run
+
+sudo systemctl start mongod
+
+Optional connection check if mongosh is installed
+
+mongosh --quiet --eval 'db.runCommand({ping:1})'
+
+The default connection is mongodb://127.0.0.1:27017.
+If the PC uses another server, set MONGODB_URI in the terminal that
+will run the lab. Keep any credentials out of the repository.
+
+LAB 7 | MongoDB selectors
+
+cd ~/FSAD-Practice/lab-7
+code .
+npm install
+npm start
+
+Check the terminal for six employee query results.
+
+LAB 8 | MongoDB text search
+
+cd ~/FSAD-Practice/lab-8
+code .
+npm install
+npm start
+
+Check the terminal for matching products and text search scores.
+
+LAB 9 | Employee REST and GraphQL apps
+
+cd ~/FSAD-Practice/lab-9
+code .
+npm install
+npm start
+
+REST      http://127.0.0.1:3009/
+GraphQL   http://127.0.0.1:3019/
+
+One terminal starts both apps. Try adding, editing and deleting a sample
+employee. To start just one app, use ONE of these instead of npm start.
+
+npm run rest
+npm run graphql
+
+LAB 10 | React Router
+
+cd ~/FSAD-Practice/lab-10
+code .
+npm install
+npm start
+
+Stay in the outer lab-10 directory. Open http://127.0.0.1:3010/
+and click Home, About and Contact.
+
+
+4. OPTIONAL LAB 1 TESTS | SECOND TERMINAL
+-----------------------------------------
+Keep Lab 1 running in the first terminal. Run these in order.
+
+curl http://127.0.0.1:3001/
+curl -X POST http://127.0.0.1:3001/ -H 'Content-Type: application/json' -d '{"id":4,"title":"Book 4","author":"Author 4"}'
+curl -X PUT http://127.0.0.1:3001/4 -H 'Content-Type: application/json' -d '{"title":"Updated book"}'
+curl -X DELETE http://127.0.0.1:3001/4
+
+
+5. QUICK CHECKS
+---------------
+If npm cannot find package.json, check the current folder.
+
+pwd
+ls
+
+The listing should contain package.json and package-lock.json.
+Use the cd line from the correct lab above, then run npm install and
+npm start again. Use the outer folder for Labs 6, 9 and 10.
+
+If a port is in use, stop the previous copy with Ctrl+C in its terminal.
+If the code command is unavailable, use File > Open Folder in VS Code.
