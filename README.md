@@ -1,10 +1,10 @@
 # FSAD lab programs
 
-Use **one terminal per lab**. Each lab has its own npm project, including Labs 6, 9 and 10. The web apps use different ports, so you can keep several open together.
+Use **one terminal per lab**. For **Lab 8**, follow the [MongoDB shell steps](lab-8/Program-8-Steps.txt). The other labs use npm. The web apps use different ports, so you can keep several open together.
 
 ## First run on Ubuntu or macOS
 
-Install Git and Node.js with npm. Node.js 22 is recommended for all ten programs. Lab 10 requires Node.js 20 or newer. Labs 7 and 8 also require a running MongoDB server.
+Install Git to clone the repository. Labs 7 and 8 need a running MongoDB server. Lab 8 uses only `mongosh` to run the program. For the other labs, use Node.js 22 with npm. Lab 10 requires Node.js 20 or newer.
 
 ```bash
 cd ~
@@ -18,7 +18,7 @@ Open [Lab 3](http://127.0.0.1:3003/) in your browser. Keep the terminal open whi
 
 ## Running another lab
 
-Change the number in the folder name. Run `npm install` the first time you use each lab and after dependency changes. Later, just run `npm start` inside that lab. There is no extra runner to download.
+For Labs 1–7, 9 and 10, change the number in the folder name. Run `npm install` the first time you use each lab and after dependency changes. Later, just run `npm start` inside that lab. There is no extra runner to download.
 
 | Lab folder | Program | What to open or expect |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ Change the number in the folder name. Run `npm install` the first time you use e
 | `lab-5` | Registration form | [Register](http://127.0.0.1:3005/) shows validation errors and a success alert for valid input. Use sample data. |
 | `lab-6` | React, Axios and Express | [Inventory](http://127.0.0.1:3006/) lists products and adds items. [API](http://127.0.0.1:3006/api) returns the data. |
 | `lab-7` | MongoDB selectors | Six employee query results appear in the terminal. |
-| `lab-8` | MongoDB text search | Matching products and text scores appear in the terminal. |
+| `lab-8` | [MongoDB text search](lab-8/Program-8-Steps.txt) | Run `mongosh fsad_lab_8 < Program-8-mongosh.txt` once inside the folder. |
 | `lab-9` | Employee CRUD | [REST](http://127.0.0.1:3009/) and [GraphQL](http://127.0.0.1:3019/) start together. |
 | `lab-10` | React Router | [Home](http://127.0.0.1:3010/), [About](http://127.0.0.1:3010/about) and [Contact](http://127.0.0.1:3010/contact) support direct links. |
 
@@ -72,9 +72,11 @@ curl -X DELETE http://127.0.0.1:3001/4
 
 ### MongoDB for Labs 7 and 8
 
-Both scripts connect to `mongodb://127.0.0.1:27017` by default. If MongoDB is installed as an Ubuntu system service and stopped, start it with `sudo systemctl start mongod`. If you run a different MongoDB instance, set `MONGODB_URI` in your shell. Keep credentials out of Git.
+Use a local MongoDB server on port 27017. If the Ubuntu service is installed and stopped, start it with `sudo systemctl start mongod`.
 
-The scripts use separate demo databases, `fsad_lab_7` and `fsad_lab_8`. They insert missing examples, display results, close the connection and exit. Repeated runs reuse the sample records. Lab 7 also includes the original shell examples in `prog.txt`.
+**Lab 7** uses `fsad_lab_7` and reuses existing samples. Set `MONGODB_URI` to use another server. The shell examples are in `lab-7/prog.txt`.
+
+**Lab 8** uses [three shell commands](lab-8/Program-8-mongosh.txt). Run the file once. For repeat searches, open `mongosh fsad_lab_8` and paste just the `aggregate` block to avoid duplicate products.
 
 ### Inventory and employee apps
 

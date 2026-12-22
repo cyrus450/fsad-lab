@@ -25,22 +25,27 @@ jobs:
         run: |
           set -eu
           test -z "$(git ls-files | grep -E '(^|/)(\.gitignore$|node_modules/)' || true)"
-          for n in {1..10}; do
+          for n in 1 2 3 4 5 6 7 9 10; do
             echo "Installing Lab $n"
             (cd "lab-$n" && npm ci --no-audit --no-fund)
           done
 
-      - name: Verify both MongoDB labs twice
+      - name: Verify Lab 7 twice
         run: |
           set -eu
           for round in 1 2; do
             (cd lab-7 && npm start) | tee "$RUNNER_TEMP/seven-$round"
-            (cd lab-8 && npm start) | tee "$RUNNER_TEMP/eight-$round"
             grep -q "Sonia Rao" "$RUNNER_TEMP/seven-$round"
-            grep -q "Classic Leather Backpack" "$RUNNER_TEMP/eight-$round"
           done
           diff "$RUNNER_TEMP/seven-1" "$RUNNER_TEMP/seven-2"
-          diff "$RUNNER_TEMP/eight-1" "$RUNNER_TEMP/eight-2"
+
+      - name: Verify Lab 8 with the MongoDB shell
+        run: |
+          set -euo pipefail
+          docker exec -i "${{ job.services.mongo.id }}" mongosh fsad_lab_8 < lab-8/Program-8-mongosh.txt | tee "$RUNNER_TEMP/eight"
+          grep -q 'Classic Leather Backpack' "$RUNNER_TEMP/eight"
+          grep -q 'Durable Cotton T-Shirt' "$RUNNER_TEMP/eight"
+          grep -q 'score:' "$RUNNER_TEMP/eight"
 
       - name: Start every web lab and test the pages and APIs
         run: |

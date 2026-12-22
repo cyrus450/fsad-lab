@@ -1,0 +1,52 @@
+PROGRAM 8 | MongoDB text search | One Ubuntu terminal
+Use a running MongoDB server and the MongoDB shell (mongosh).
+If you already copied the updated lab-8 folder, start at Step 3.
+
+1. Clone the repository once.
+
+cd ~
+git clone https://github.com/cyrus450/fsad-lab.git
+
+If you already cloned cyrus450/fsad-lab into ~/fsad-lab, update it instead.
+
+git -C ~/fsad-lab pull --ff-only
+
+2. Copy the lab-8 folder. Both text files keep their original names.
+
+mkdir -p ~/FSAD-Practice
+cp -rn ~/fsad-lab/lab-8 ~/FSAD-Practice/
+
+The -n option keeps existing files. If you have an older practice copy,
+rename that folder before copying so you get the latest files.
+
+3. Open the copied folder and check the two files.
+
+cd ~/FSAD-Practice/lab-8
+pwd
+ls
+cat Program-8-mongosh.txt
+
+Program-8-Steps.txt is this guide.
+Program-8-mongosh.txt contains the three MongoDB commands.
+
+4. Run once from Ubuntu. For manual entry, skip to Step 5.
+
+mongosh fsad_lab_8 < Program-8-mongosh.txt
+
+The terminal displays Classic Leather Backpack (120) and Durable Cotton
+T-Shirt (25), each with a text search score. The order can vary.
+
+5. Manual method. Start the shell in the same terminal.
+
+mongosh fsad_lab_8
+
+Copy each complete block from the cat output above, including the closing
+brackets. Paste it with Ctrl+Shift+V and press Enter.
+
+  1. db.catalog.insertMany(...) adds the three products.
+  2. db.catalog.createIndex(...) creates the text index.
+  3. db.catalog.aggregate(...) displays the matching products.
+
+If you already ran Step 4 or inserted the products before, paste only
+the aggregate block. Running insertMany again adds duplicate products.
+Type exit to return to the Ubuntu terminal.

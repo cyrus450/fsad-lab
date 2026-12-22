@@ -1,10 +1,3 @@
-// Program 8 - MongoDB text search on the catalog collection
-// Open a terminal and run mongosh. Then enter the next line in mongosh.
-use fsad_lab_8
-
-// Paste each numbered command into mongosh in order.
-// 1. Insert the three products once. Skip this step if you already
-//    inserted them or ran mongo.js successfully in this database.
 db.catalog.insertMany([
   {
     item_id: "A001",
@@ -32,14 +25,12 @@ db.catalog.insertMany([
   }
 ]);
 
-// 2. Create one text index across the three fields.
 db.catalog.createIndex({
   name: "text",
   description: "text",
   tags: "text"
 });
 
-// 3. Find products that contain either "durable" or "backpack".
 db.catalog.aggregate([
   {
     $match: {
@@ -55,8 +46,3 @@ db.catalog.aggregate([
     }
   }
 ]);
-
-// Expected matches from the sample data (in either order)
-// Classic Leather Backpack - 120
-// Durable Cotton T-Shirt - 25
-// MongoDB also displays a relevance score for each match.
