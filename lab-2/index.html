@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Student information</title>
+</head>
+<body>
+  <h1>Student information</h1>
+  <form action="/submit-get" method="get">
+    <p><label>Name <input name="name" required></label></p>
+    <p><label>Branch <input name="branch" required></label></p>
+    <p><label>Semester <input name="semester" type="number" min="1" required></label></p>
+    <button type="submit">Submit using GET</button>
+    <button type="submit" formaction="/submit-post" formmethod="post">Submit using POST</button>
+  </form>
+</body>
+</html>

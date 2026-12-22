@@ -1,10 +1,14 @@
 const express = require('express');
 const path = require('path');
 const app = express();
-const port = 3000;
+const port = 3002;
 
 
-app.use(express.static(path.join(__dirname)));
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+
+function escapeHtml(value) {
+    return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
 app.use(express.urlencoded({ extended: true }));
 
 
@@ -14,9 +18,9 @@ app.get('/submit-get', (req, res) => {
     const semester = req.query.semester;
     const htmlResponse = `
         <h2>Student Information (GET)</h2>
-        <p>Name: <b>${name}</b></p>
-        <p>Branch: <u>${branch}</u></p>
-        <p>Semester: ${semester}</p>
+        <p>Name: <b>${escapeHtml(name)}</b></p>
+        <p>Branch: <u>${escapeHtml(branch)}</u></p>
+        <p>Semester: ${escapeHtml(semester)}</p>
         <br>
         <a href="/">Go Back</a>
     `;
@@ -30,15 +34,14 @@ app.post('/submit-post', (req, res) => {
     const branch = req.body.branch;
     const semester = req.body.semester;
     const htmlResponse = `   <h2>Student Information (POST)</h2>
-        <p>Name: <b>${name}</b></p>
-        <p>Branch: <u>${branch}</u></p>
-        <p>Semester: ${semester}</p>    <br>
+        <p>Name: <b>${escapeHtml(name)}</b></p>
+        <p>Branch: <u>${escapeHtml(branch)}</u></p>
+        <p>Semester: ${escapeHtml(semester)}</p>    <br>
         <a href="/">Go Back</a> `;
     res.send(htmlResponse);
 });
 
 
-app.listen(port, () => {
-    console.log(`Server is listening at http://localhost:${port}`);
+app.listen(port, '127.0.0.1', () => {
+    console.log(`Server is listening at http://127.0.0.1:${port}`);
 });
- 
