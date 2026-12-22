@@ -1,11 +1,9 @@
-// Optional: use a throwaway database so you don't touch real data
-use textsearch_demo
+const { MongoClient } = require('mongodb');
+const client = new MongoClient(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017', {
+  serverSelectionTimeoutMS: 5000
+});
 
-// Optional: uncomment to start fresh if you re-run this
-// db.catalog.drop()
-
-// Step 1: Insert data
-db.catalog.insertMany([
+const samples = [
   {
     item_id: "A001",
     name: "Classic Leather Backpack",
@@ -30,13 +28,28 @@ db.catalog.insertMany([
     price: 25.00,
     in_stock: true
   }
-]);
+];
 
-// Step 2: Create the text index
-db.catalog.createIndex({ name: "text", description: "text", tags: "text" });
+async function main() {
+  await client.connect();
+  const collection = client.db('fsad_lab_8').collection('catalog');
+  // Reuse the sample rows on subsequent runs without dropping any collection.
+  for (const item of samples) {
+    await collection.updateOne({ item_id: item.item_id }, { $setOnInsert: item }, { upsert: true });
+  }
 
-// Step 3a: Original version (aggregation pipeline)
-db.catalog.aggregate([
-  { $match: { $text: { $search: "durable backpack" } } },
-  { $project: { _id: 0, name: 1, price: 1, score: { $meta: "textScore" } } }
-]);
+  await collection.createIndex({ name: 'text', description: 'text', tags: 'text' });
+  const matches = await collection.aggregate([
+    { $match: { $text: { $search: 'durable backpack' } } },
+    { $project: { _id: 0, name: 1, price: 1, score: { $meta: 'textScore' } } },
+    { $sort: { score: -1 } }
+  ]).toArray();
+  console.log('Text search for durable backpack');
+  console.table(matches);
+}
+
+main().catch(error => {
+  console.error('MongoDB error:', error.message);
+  console.error('Start MongoDB on port 27017 or set MONGODB_URI, then run npm start again.');
+  process.exitCode = 1;
+}).finally(() => client.close());
