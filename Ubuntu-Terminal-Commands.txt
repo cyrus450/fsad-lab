@@ -5,12 +5,13 @@ Clone once, copy a lab folder, then run the copy. Use one terminal per
 running lab. To run Labs 3, 4 and 5 together, open three terminals and
 use the matching command block in Step 3.
 
-For Lab 8, use Git, mongosh and a running MongoDB server. See lab-8/Program-8-Steps.txt.
+For Labs 7 and 8, use Git, mongosh and a running MongoDB server.
+See lab-7/Program-7-Steps.txt and lab-8/Program-8-Steps.txt.
 Only need Lab 10? Jump to "LAB 10 | React Router" and use Method A.
 
 1. GET THE FILES
 ----------------
-Use Git for all labs. Skip the Node.js and npm checks for Lab 8.
+Use Git for all labs. Skip the Node.js and npm checks for Labs 7 and 8.
 
 git --version
 node -v
@@ -72,7 +73,7 @@ cp -rn ~/fsad-lab/lab-3 ~/FSAD-Practice/
 
 3. RUN THE COPIED PROGRAM
 -------------------------
-For Lab 8, skip npm and go to LAB 8 below. For other labs, run npm install
+For Labs 7 and 8, skip npm and go to MONGODB SETUP below. For other labs, run npm install
 with internet access. Later, just enter the same folder and run npm start.
 You can skip "code ." if VS Code is already open. No npx create-react-app,
 npm init, external runner or Python server is needed.
@@ -151,22 +152,26 @@ If the service is installed but stopped and you have permission, run
 
 sudo systemctl start mongod
 
-Optional connection check if mongosh is installed
+Optional connection check
 
 mongosh --quiet --eval 'db.runCommand({ping:1})'
 
 The default connection is mongodb://127.0.0.1:27017.
-For Lab 7 only, set MONGODB_URI if the PC uses another server.
-Lab 8 requires mongosh. Keep any credentials out of the repository.
+Both labs require mongosh.
 
 LAB 7 | MongoDB selectors
 
-cd ~/FSAD-Practice/lab-7
-code .
-npm install
-npm start
+After copying the folder in Step 2, run these commands once.
 
-Check the terminal for six employee query results.
+cd ~/FSAD-Practice/lab-7
+ls
+cat Program-7-mongosh.txt
+mongosh Company < Program-7-mongosh.txt
+
+The six queries return 2, 3, 4, 2, 2 and 3 employees respectively.
+For repeat queries, open mongosh Company and paste only the find blocks.
+Running insertMany twice adds duplicates.
+For the full steps, run cat Program-7-Steps.txt in the copied folder.
 
 LAB 8 | MongoDB text search
 
@@ -347,7 +352,7 @@ curl -X DELETE http://127.0.0.1:3001/4
 
 5. QUICK CHECKS
 ---------------
-For labs other than Lab 8, if npm cannot find package.json, check the current folder.
+For labs other than Labs 7 and 8, if npm cannot find package.json, check the current folder.
 
 pwd
 ls

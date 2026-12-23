@@ -1,0 +1,76 @@
+PROGRAM 7 | MongoDB comparison and logical selectors
+Use one Ubuntu terminal with Git, mongosh and a running MongoDB server.
+The database is Company and the collection is employees.
+If you have already copied the updated lab-7 folder, start at Step 3.
+
+1. Get the repository. Choose one option.
+
+First time on this computer
+
+cd ~
+git clone https://github.com/cyrus450/fsad-lab.git
+
+If ~/fsad-lab is already a clone of cyrus450/fsad-lab, update it instead.
+
+git -C ~/fsad-lab pull --ff-only
+
+2. Copy the whole lab-7 folder, including both text files.
+
+mkdir -p ~/FSAD-Practice
+cp -rn ~/fsad-lab/lab-7 ~/FSAD-Practice/
+
+The -n option keeps existing files. If you have an older practice copy,
+rename that folder before copying to get a fresh copy.
+
+3. Open the copy and check the file names and code.
+
+cd ~/FSAD-Practice/lab-7
+pwd
+ls
+cat Program-7-mongosh.txt
+
+Program-7-Steps.txt is this guide.
+Program-7-mongosh.txt contains insertMany and the six find queries.
+
+4. Run the full program once from the Ubuntu terminal.
+If you want to enter each command yourself, skip to Step 5 instead.
+
+mongosh Company < Program-7-mongosh.txt
+
+This inserts five employees and prints six sets of results.
+Running the full file again adds duplicate employees.
+
+5. To run one query at a time, enter this command in the terminal.
+
+mongosh Company
+
+Scroll up to the code printed by cat. Select a complete block, copy
+with Ctrl+Shift+C, paste with Ctrl+Shift+V and press Enter.
+
+If you have no sample records yet, paste the insertMany block first,
+from db.employees.insertMany([ through the closing ]);
+If you ran Step 4, skip insertMany and paste only the find queries.
+
+Run each db.employees.find block separately, including its closing });
+Type exit when you finish.
+
+6. Check your results against the five sample employees.
+Each query prints the full matching documents. The order can vary.
+
+1. Salary above 90000 and up to 120000 ($gt, $lte)
+   Sonia Rao, Arjun Singh
+
+2. HR or Sales ($in)
+   Rajesh Kumar, Priya Mehta, Vikram Reddy
+
+3. Status other than On Leave ($ne)
+   Sonia Rao, Rajesh Kumar, Arjun Singh, Priya Mehta
+
+4. Engineering with a score of at least 4.5 (implicit AND, $gte)
+   Sonia Rao, Arjun Singh
+
+5. HR or salary above 100000 ($or, $gt)
+   Rajesh Kumar, Arjun Singh
+
+6. Active Engineering or Sales employees hired before 2024 ($in, $lt)
+   Sonia Rao, Arjun Singh, Priya Mehta

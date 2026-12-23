@@ -25,19 +25,25 @@ jobs:
         run: |
           set -eu
           test -z "$(git ls-files | grep -E '(^|/)(\.gitignore$|node_modules/)' || true)"
-          for n in 1 2 3 4 5 6 7 9 10; do
+          for n in 1 2 3 4 5 6 9 10; do
             echo "Installing Lab $n"
             (cd "lab-$n" && npm ci --no-audit --no-fund)
           done
 
-      - name: Verify Lab 7 twice
+      - name: Verify all six Lab 7 queries with the MongoDB shell
         run: |
-          set -eu
-          for round in 1 2; do
-            (cd lab-7 && npm start) | tee "$RUNNER_TEMP/seven-$round"
-            grep -q "Sonia Rao" "$RUNNER_TEMP/seven-$round"
-          done
-          diff "$RUNNER_TEMP/seven-1" "$RUNNER_TEMP/seven-2"
+          set -euo pipefail
+          docker exec -i "${{ job.services.mongo.id }}" mongosh Company < lab-7/Program-7-mongosh.txt | tee "$RUNNER_TEMP/seven"
+          python3 - "$RUNNER_TEMP/seven" <<'PY'
+          import re, sys
+          from pathlib import Path
+          output = Path(sys.argv[1]).read_text()
+          expected = [[101, 103], [102, 104, 105], [101, 102, 103, 104],
+                      [101, 103], [102, 103], [101, 103, 104]]
+          groups = re.findall(r'\[([^\[\]]*employee_id[^\[\]]*)\]', output)
+          actual = [sorted(map(int, re.findall(r'employee_id:\s*(\d+)', group))) for group in groups]
+          assert actual == expected, actual
+          PY
 
       - name: Verify Lab 8 with the MongoDB shell
         run: |
